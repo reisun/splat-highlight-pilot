@@ -62,7 +62,7 @@ Pages は起動時に同じディレクトリの `config.json` をキャッシ�
 
 トンネルは `python3 ../web-publishing/scripts/named-tunnels.py start splat-highlight-pilot` で起動する。
 Pages の `deploy-pages.yml` は固定 URL を既定値として `config.json` を生成する。
-通常のデプロイにはリポジトリ変数 `QUICK_TUNNEL_URL` や専用 PAT は不要。
+通常のデプロイにはリポジトリ変数や専用 PAT は不要。
 手動デプロイ時だけ `workflow_dispatch` の `api_base_url` で接続先を上書きできる。
 設定例は `web/public/config.json.example` を参照。生成された `config.json` はコミットしない。
 
@@ -114,7 +114,7 @@ MIT License
 
 ## 固定 URL の運用
 
-`quick-tunnel` という Compose サービス名は既存コンテナとの互換性のため維持するが、実体は名前付き Cloudflare Tunnel。
+Compose サービス名は `named-tunnel`。名前付き Cloudflare Tunnel へ接続する。
 サービス専用の接続用トークンを読み取り専用ファイルで渡し、初期設定用 Cloudflare API トークンや GitHub 認証はコンテナへ渡さない。
 API とトンネルの両方が起動していれば固定 URL へ接続できる。再起動で URL は変わらず、起動時の Pages 同期・常時監視・周期同期は行わない。
 `restart: "no"` を維持し、停止中のサービスを自動起動しない。
