@@ -12,7 +12,7 @@ analyzer（ハイライト検出）と内蔵 FFmpeg クリッピングを組み�
    |
    |  HTTPS / WSS (runtime config.json)
    v
-[Cloudflare Quick Tunnel]
+[Cloudflare Named Tunnel: splat-highlight-pilot.reisun.dev]
    |  HTTP / WS
    v
 [orchestrator :8030]       <- splat-highlight-pilot (FastAPI + FFmpeg)
@@ -34,8 +34,9 @@ analyzer（ハイライト検出）と内蔵 FFmpeg クリッピングを組み�
 ## ネットワーク
 
 - 各サービスは独立した docker-compose で起動し、`host.docker.internal` 経由で通信
-- Web UI は `config.json` の `apiBaseUrl` から Quick Tunnel 経由で orchestrator にアクセス
-- Pages workflow はリポジトリ変数 `QUICK_TUNNEL_URL` から runtime config を生成する
+- Web UI は `config.json` の `apiBaseUrl` から固定 URL の名前付きトンネル経由で orchestrator にアクセス
+- Pages workflow は追跡済みの固定 URL `https://splat-highlight-pilot.reisun.dev` を既定値として runtime config を生成する。手動実行時だけ `api_base_url` で上書き可能
+- トンネル再起動時の Pages 同期は不要。トンネルにはサービス専用の接続用トークンのみを渡し、GitHub 認証や初期設定用 API トークンは渡さない
 - Caddy の外部ネットワークは使用しない。トンネルは API の Compose ネットワークに参加する
 - API が Pages origin の CORS を許可する。WebSocket アップロードと HTTP ポーリングを使用する
 
