@@ -42,15 +42,15 @@ jobs:
       - name: Write runtime API config
         working-directory: web
         env:
-          QUICK_TUNNEL_URL: ${{ inputs.api_base_url || vars.QUICK_TUNNEL_URL }}
+          API_BASE_URL: ${{ inputs.api_base_url || 'https://splat-highlight-pilot.reisun.dev' }}
         run: |
           mkdir -p public
           node --input-type=module <<'JS'
           import { writeFileSync } from 'node:fs';
-          const url = new URL(process.env.QUICK_TUNNEL_URL);
+          const url = new URL(process.env.API_BASE_URL);
           if (url.protocol !== 'https:' || url.username || url.password ||
               url.pathname !== '/' || url.search || url.hash) {
-            throw new Error('QUICK_TUNNEL_URL must be an HTTPS origin');
+            throw new Error('API_BASE_URL must be an HTTPS origin');
           }
           writeFileSync('public/config.json', JSON.stringify({ apiBaseUrl: url.origin }) + '\n');
           JS

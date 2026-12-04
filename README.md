@@ -53,20 +53,20 @@ curl http://localhost:8030/health
 ## WebUI
 
 `web/` ディレクトリに React + Vite で構築されたフロントエンドがある。
-GitHub Pages にデプロイして使用する。API は Cloudflare Quick Tunnel から公開し、Caddy は使用しない。
+GitHub Pages にデプロイして使用する。API は Cloudflare の名前付きトンネルを使い、固定 URL `https://splat-highlight-pilot.reisun.dev` で公開する。Caddy は使用しない。
 
 Pages は起動時に同じディレクトリの `config.json` をキャッシュせず読み込み、
 `apiBaseUrl` を HTTP、WebSocket、ダウンロードに共通で使用する。
 本番で設定がない場合は画面にエラーを表示する。ローカル開発は従来の
 `VITE_API_BASE_URL` または同一 origin にフォールバックする。
 
-トンネル起動・URL 検出は `../web-publishing/scripts/quick-tunnels.py start splat-highlight-pilot` から実行する。
-検出した HTTPS origin をリポジトリ変数 `QUICK_TUNNEL_URL` に設定して
-`deploy-pages.yml` を `workflow_dispatch`（`api_base_url` に同じ URL を指定）で再実行すると、Pages 用
-`config.json` が生成される。URL 更新でソースのコミットは不要。
-手動設定例は `web/public/config.json.example` を参照。
+トンネルは `python3 ../web-publishing/scripts/named-tunnels.py start splat-highlight-pilot` で起動する。
+Pages の `deploy-pages.yml` は固定 URL を既定値として `config.json` を生成する。
+通常のデプロイにはリポジトリ変数 `QUICK_TUNNEL_URL` や専用 PAT は不要。
+手動デプロイ時だけ `workflow_dispatch` の `api_base_url` で接続先を上書きできる。
+設定例は `web/public/config.json.example` を参照。生成された `config.json` はコミットしない。
 
-Quick Tunnel の接続先は `http://api:8000`、ヘルスチェックは `/health`。
+トンネルの接続先は `http://api:8000`、公開ヘルスチェックは `https://splat-highlight-pilot.reisun.dev/health`。
 動画アップロードは WebSocket、進捗表示は HTTP ポーリングを使用し、SSE は使用しない。
 API の CORS は `https://reisun.github.io` とローカル開発 origin を許可する。
 起動スクリプトは `docker-compose.prod.yml` と `../web-publishing/tunnels/splat-highlight-pilot.yml` を組み合わせる。
@@ -112,15 +112,21 @@ MIT License
 本プロジェクトのソースコードは MIT License で提供されます。
 動画クリッピングに使用する FFmpeg は LGPL/GPL でライセンスされた独立したソフトウェアであり、Docker イメージ内にバイナリとして同梱されます。詳細は [FFmpeg License](https://ffmpeg.org/legal.html) を参照してください。
 
-## コンテナ起動時の自動同期
+## 固定 URL の運用
 
-共通トンネル設定の反映後は、API と `quick-tunnel` を Docker Desktop などから起動すると、トンネルコンテナの起動処理が一度だけ公開 URL を取得し、API の疎通確認後に Pages の接続先を更新して再デプロイを要求する。`docker start` / `docker restart` も同じ動作となる。API だけを起動してもトンネルは起動しない。
-
-常時監視・周期的な URL 同期は行わない。起動時の同期失敗時はトンネルを継続し、手動同期またはトンネル再起動で再試行する。Pages のデプロイ完了後に画面を再読み込みする。
+`quick-tunnel` という Compose サービス名は既存コンテナとの互換性のため維持するが、実体は名前付き Cloudflare Tunnel。
+サービス専用の接続用トークンを読み取り専用ファイルで渡し、初期設定用 Cloudflare API トークンや GitHub 認証はコンテナへ渡さない。
+API とトンネルの両方が起動していれば固定 URL へ接続できる。再起動で URL は変わらず、起動時の Pages 同期・常時監視・周期同期は行わない。
+`restart: "no"` を維持し、停止中のサービスを自動起動しない。
 
 ```bash
-# 起動済みトンネルの同期を手動で再試行
-python3 ../web-publishing/scripts/quick-tunnels.py sync splat-highlight-pilot
+# 本サービスの API と名前付きトンネルを明示的に起動
+python3 ../web-publishing/scripts/named-tunnels.py start splat-highlight-pilot
+# トンネルだけ停止（API・データ volume は維持）
+python3 ../web-publishing/scripts/named-tunnels.py stop splat-highlight-pilot
+# 公開ヘルスチェック後、Pages の再デプロイを明示的に要求する場合だけ実行
+python3 ../web-publishing/scripts/named-tunnels.py sync splat-highlight-pilot
 ```
 
-共通イメージの反映・読み取り専用 gh 認証・起動ログの確認方法は、`../web-publishing/README.md` を参照する。
+接続用認証の準備・更新と障害対応は `../web-publishing/README.md` と同リポジトリの `docs/security-auth.md` を参照する。
+初期設定用 API トークンの期限切れは作成済みトンネルの接続に影響しない。新しいトンネルや DNS の設定変更時には有効な API トークンが必要。
