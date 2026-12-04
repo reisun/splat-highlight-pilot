@@ -60,7 +60,7 @@ Pages は起動時に同じディレクトリの `config.json` をキャッシ�
 本番で設定がない場合は画面にエラーを表示する。ローカル開発は従来の
 `VITE_API_BASE_URL` または同一 origin にフォールバックする。
 
-トンネル起動・URL 検出は `../reverse-proxy/scripts/quick-tunnels.py start splat-highlight-pilot` から実行する。
+トンネル起動・URL 検出は `../web-publishing/scripts/quick-tunnels.py start splat-highlight-pilot` から実行する。
 検出した HTTPS origin をリポジトリ変数 `QUICK_TUNNEL_URL` に設定して
 `deploy-pages.yml` を `workflow_dispatch`（`api_base_url` に同じ URL を指定）で再実行すると、Pages 用
 `config.json` が生成される。URL 更新でソースのコミットは不要。
@@ -69,7 +69,7 @@ Pages は起動時に同じディレクトリの `config.json` をキャッシ�
 Quick Tunnel の接続先は `http://api:8000`、ヘルスチェックは `/health`。
 動画アップロードは WebSocket、進捗表示は HTTP ポーリングを使用し、SSE は使用しない。
 API の CORS は `https://reisun.github.io` とローカル開発 origin を許可する。
-起動スクリプトは `docker-compose.prod.yml` と `../reverse-proxy/tunnels/splat-highlight-pilot.yml` を組み合わせる。
+起動スクリプトは `docker-compose.prod.yml` と `../web-publishing/tunnels/splat-highlight-pilot.yml` を組み合わせる。
 API のホストポート 8030 はローカル接続専用。外部ネットワークの override は不要。analyzer の接続先と共有データ volume は従来どおり必要。
 
 ## API エンドポイント
@@ -120,7 +120,7 @@ MIT License
 
 ```bash
 # 起動済みトンネルの同期を手動で再試行
-python3 ../reverse-proxy/scripts/quick-tunnels.py sync splat-highlight-pilot
+python3 ../web-publishing/scripts/quick-tunnels.py sync splat-highlight-pilot
 ```
 
-共通イメージの反映・読み取り専用 gh 認証・起動ログの確認方法は、`../reverse-proxy/README.md` を参照する。
+共通イメージの反映・読み取り専用 gh 認証・起動ログの確認方法は、`../web-publishing/README.md` を参照する。
