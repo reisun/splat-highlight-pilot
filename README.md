@@ -13,7 +13,7 @@ WebUI (React + Vite)
 Orchestrator (FastAPI, port 8030)
   |
   +---> splatoon-battle-analyzer  ... ハイライト検出
-  |       +---> llm-playground (agent-gateway) ... LLM 解析
+  |       +---> Gemini API / Cloudflare Workers AI ... 画像解析
   |
   +---> FFmpeg (内蔵)             ... 動画クリッピング
   |
@@ -38,14 +38,10 @@ Orchestrator (FastAPI, port 8030)
 
 ## Quick Start
 
-> **前提**: 以下のサービスが起動済みであること。起動順に注意。
->
-> 1. [llm-playground](https://github.com/reisun/llm-playground) — `llm-network` と agent-gateway を提供
-> 2. [splatoon-battle-analyzer](https://github.com/reisun/splatoon-battle-analyzer) — ハイライト検出（port 8020）
+> **前提**: [splatoon-battle-analyzer](https://github.com/reisun/splatoon-battle-analyzer)（port 8020）を先に起動する。analyzer 側で Gemini API と Cloudflare Workers AI の認証設定が必要。両サービスで入力動画・結果を共有する `shared-data` volume を使用する。
 
 ```bash
 # 1. 依存サービスを先に起動（未起動の場合）
-cd ../llm-playground && docker compose up -d && cd -
 cd ../splatoon-battle-analyzer && docker compose up -d && cd -
 
 # 2. 本サービスを起動
@@ -94,9 +90,8 @@ API のホストポート 8030 はローカル接続専用。外部ネットワ�
 | サービス | 役割 |
 |---------|------|
 | [splatoon-battle-analyzer](https://github.com/reisun/splatoon-battle-analyzer) | ハイライト検出 API |
-| [llm-playground](https://github.com/reisun/llm-playground) | LLM 実行基盤（agent-gateway、analyzer が内部で使用） |
 
-接続先は環境変数 `ANALYZER_URL` で設定する（`.env.example` を参照）。
+接続先は環境変数 `ANALYZER_URL` で設定する（`.env.example` を参照）。analyzer は Gemini API と Cloudflare Workers AI に直接接続する。Agent Gateway や共有 LLM ネットワークへの依存はない。
 
 ## テスト
 
@@ -109,7 +104,6 @@ docker compose exec api sh -c "ruff check . && ruff format --check . && pytest"
 ## 関連プロジェクト
 
 - [splatoon-battle-analyzer](https://github.com/reisun/splatoon-battle-analyzer) - 試合動画のフレーム解析・ハイライト検出
-- [llm-playground](https://github.com/reisun/llm-playground) - LLM 実行基盤（agent-gateway を提供）
 
 ## License
 
