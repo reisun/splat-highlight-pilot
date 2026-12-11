@@ -101,6 +101,16 @@ Docker 内で一括実行:
 docker compose exec api sh -c "ruff check . && ruff format --check . && pytest"
 ```
 
+### E2E テスト動画
+
+試合分割とハイライト検出の E2E テストに使う動画は、アクセス権を管理したクラウドストレージなど、Git の外で保管します。実行する人が必要な動画を手動で取得するか、テスト条件に合う動画を新たに収集します。
+
+1. [E2E スクリプト](e2e_tests/e2e_test.py) の `TEST_CASES` で、必要なファイル名、試合数、試合形式を確認します。
+2. 動画を指定された名前で `e2e_tests/data/` に配置します。新しく収集する場合も同じテスト条件を満たす動画を選びます。
+3. 対象とする開発用 API の起動後、`httpx` と `websockets` が使える Python 環境で、リポジトリのルートから `python e2e_tests/e2e_test.py` を実行します。結果は `e2e_tests/results/` に出力されます。
+
+動画とテスト結果は Git の除外対象です。ローカルの動画を整理する前に、必要な動画を保管先から再取得できるか、同じテスト条件で再収集できるかを確認してください。
+
 ## 関連プロジェクト
 
 - [splatoon-battle-analyzer](https://github.com/reisun/splatoon-battle-analyzer) - 試合動画のフレーム解析・ハイライト検出
