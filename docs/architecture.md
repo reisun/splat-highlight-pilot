@@ -43,7 +43,7 @@ analyzer（ハイライト検出）と内蔵 FFmpeg クリッピングを組み�
 ## 共有ボリューム
 
 ```
-shared-data (Docker volume)
+shared_splatoon-battle-analyzer_splat-highlight-pilot_media (Docker volume)
 +-- uploads/                     <- アップロード動画（処理後削除）
 |   +-- {job_id}_{filename}      <- 一時ファイル
 +-- results/                     <- 成果物
@@ -89,10 +89,16 @@ volumes:
   - shared-data:/shared-data
 ```
 
-ボリュームは external として定義し、事前に作成しておく:
+両サービスは同じ Docker Engine 上の外部ボリュームを `/shared-data` にマウントします。
+新規構築では初回起動前に一度だけ作成します。既存の `shared-data` を引き続き使う場合は作成を省略し、両方の `.env` に `SPLAT_SHARED_VOLUME=shared-data` を設定してください。
+名前を変えてもデータは移行されません。開発用・本番用ともに、連携する二つのサービスの設定をそろえてください。
 
 ```bash
-docker volume create shared-data
+docker volume create \
+  --label local.vmm.volume.scope=shared \
+  --label local.vmm.volume.projects=splatoon-battle-analyzer,splat-highlight-pilot \
+  --label local.vmm.volume.services=splatoon-battle-analyzer/app,splat-highlight-pilot/api \
+  shared_splatoon-battle-analyzer_splat-highlight-pilot_media
 ```
 
 ## データフロー

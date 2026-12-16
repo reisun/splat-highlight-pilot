@@ -38,14 +38,25 @@ Orchestrator (FastAPI, port 8030)
 
 ## Quick Start
 
-> **前提**: [splatoon-battle-analyzer](https://github.com/reisun/splatoon-battle-analyzer)（port 8020）を先に起動する。analyzer 側で Gemini API と Cloudflare Workers AI の認証設定が必要。両サービスで入力動画・結果を共有する `shared-data` volume を使用する。
+> **前提**: [splatoon-battle-analyzer](https://github.com/reisun/splatoon-battle-analyzer)（port 8020）を先に起動する。analyzer 側で Gemini API と Cloudflare Workers AI の認証設定が必要。両サービスで入力動画・結果を共有する `shared_splatoon-battle-analyzer_splat-highlight-pilot_media` を使用する。
+
+両サービスは同じ Docker Engine 上の外部ボリュームを `/shared-data` にマウントします。
+新規構築では初回起動前に一度だけ作成します。既存の `shared-data` を引き続き使う場合は作成を省略し、両方の `.env` に `SPLAT_SHARED_VOLUME=shared-data` を設定してください。
+名前を変えてもデータは移行されません。開発用・本番用ともに、連携する二つのサービスの設定をそろえてください。
 
 ```bash
+# 初回のみ（既存ボリュームを利用する場合は省略）
+docker volume create \
+  --label local.vmm.volume.scope=shared \
+  --label local.vmm.volume.projects=splatoon-battle-analyzer,splat-highlight-pilot \
+  --label local.vmm.volume.services=splatoon-battle-analyzer/app,splat-highlight-pilot/api \
+  shared_splatoon-battle-analyzer_splat-highlight-pilot_media
+
 # 1. 依存サービスを先に起動（未起動の場合）
 cd ../splatoon-battle-analyzer && docker compose up -d && cd -
 
 # 2. 本サービスを起動
-cp .env.example .env
+test -f .env || cp .env.example .env
 docker compose up -d
 curl http://localhost:8030/health
 ```
